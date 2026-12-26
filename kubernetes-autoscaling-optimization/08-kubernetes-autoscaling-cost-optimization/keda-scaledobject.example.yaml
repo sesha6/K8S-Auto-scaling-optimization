@@ -1,0 +1,18 @@
+# Example only: requires KEDA and a configured queue scaler/credentials.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: queue-worker
+  namespace: autoscaling-demo
+spec:
+  scaleTargetRef:
+    name: web
+  minReplicaCount: 0
+  maxReplicaCount: 20
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc:9090
+        metricName: demo_queue_messages
+        query: sum(demo_queue_messages)
+        threshold: "10"
